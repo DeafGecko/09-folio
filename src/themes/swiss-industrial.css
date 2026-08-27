@@ -1,0 +1,24 @@
+/* THEME: Swiss Industrial — grid, strong type, labels, lines. Dev tools, dashboards. */
+[data-theme='swiss-industrial'] {
+  --color-bg: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-primary: #111111;
+  --color-on-primary: #FFFFFF;
+  --color-accent: #E30613;
+  --color-danger: #E30613;
+  --color-success: #1E7A34;
+  --color-text: #111111;
+  --color-text-muted: #595959;
+  --color-border: #8C8C8C;
+
+  --font-display: 'Archivo', sans-serif;
+  --font-body: 'Archivo', sans-serif;
+
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-pill: 0px;
+
+  --shadow-card: none;
+  --border-width: 1px;
+  --backdrop-blur: none;
+}

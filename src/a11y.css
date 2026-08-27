@@ -1,0 +1,26 @@
+/* Shared accessibility styles — visible focus indicators for all interactive components.
+   WCAG 2.2 SC 2.4.11 (Focus Not Obscured) + SC 2.4.7 (Focus Visible) */
+
+.folio-focusable:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Ensure focus is never removed without replacement (a common WCAG failure) */
+.folio-focusable:focus {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Visually hidden but screen-reader accessible (for real <input> checkboxes styled custom) */
+.folio-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

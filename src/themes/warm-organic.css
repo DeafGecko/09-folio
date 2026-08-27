@@ -1,0 +1,24 @@
+/* THEME: Warm Organic Minimalism — earthy, calming tones. Accessibility-friendly, wellness/lifestyle. */
+[data-theme='warm-organic'] {
+  --color-bg: #F5F0E8;
+  --color-surface: #FFFFFF;
+  --color-primary: #687C5C;
+  --color-on-primary: #FFFFFF;
+  --color-accent: #B4784A;
+  --color-danger: #B4432E;
+  --color-success: #687C5C;
+  --color-text: #2E2A24;
+  --color-text-muted: #6E6459;
+  --color-border: #A09381;
+
+  --font-display: 'Lora', serif;
+  --font-body: 'Inter', sans-serif;
+
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 6px 20px rgba(46,42,36,0.06);
+  --border-width: 1px;
+  --backdrop-blur: none;
+}

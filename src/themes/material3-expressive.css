@@ -1,0 +1,24 @@
+/* THEME: Material 3 Expressive — colorful containers, large controls. Mobile, accessible products. */
+[data-theme='material3-expressive'] {
+  --color-bg: #FFFBFE;
+  --color-surface: #F3EDF7;
+  --color-primary: #6750A4;
+  --color-on-primary: #FFFFFF;
+  --color-accent: #006C51;
+  --color-danger: #BA1A1A;
+  --color-success: #006C51;
+  --color-text: #1C1B1F;
+  --color-text-muted: #565059;
+  --color-border: #7A7480;
+
+  --font-display: 'Google Sans', 'Inter', sans-serif;
+  --font-body: 'Roboto', sans-serif;
+
+  --radius-sm: 12px;
+  --radius-md: 28px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 2px 8px rgba(28,27,31,0.1);
+  --border-width: 1px;
+  --backdrop-blur: none;
+}

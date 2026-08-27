@@ -1,0 +1,24 @@
+/* THEME: Soft Spatial UI — layered cards, depth, gentle shadows. AI apps, productivity. */
+[data-theme='soft-spatial'] {
+  --color-bg: #EEF0F7;
+  --color-surface: #FFFFFF;
+  --color-primary: #6163EC;
+  --color-on-primary: #FFFFFF;
+  --color-accent: #6163EC;
+  --color-danger: #F43F5E;
+  --color-success: #10B981;
+  --color-text: #1E1E2E;
+  --color-text-muted: #5B5B70;
+  --color-border: #8A8AA3;
+
+  --font-display: 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+
+  --radius-sm: 10px;
+  --radius-md: 20px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 10px 30px rgba(99,102,241,0.12);
+  --border-width: 1px;
+  --backdrop-blur: none;
+}

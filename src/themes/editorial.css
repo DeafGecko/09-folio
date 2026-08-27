@@ -1,0 +1,24 @@
+/* THEME: Editorial — magazine layout, large headlines. News, portfolios, storytelling. */
+[data-theme='editorial'] {
+  --color-bg: #FAF9F6;
+  --color-surface: #FFFFFF;
+  --color-primary: #1A1A1A;
+  --color-on-primary: #FAF9F6;
+  --color-accent: #B5472C;
+  --color-danger: #A33B2E;
+  --color-success: #4A6B4D;
+  --color-text: #1A1A1A;
+  --color-text-muted: #6E6E68;
+  --color-border: #979387;
+
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Inter', sans-serif;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-pill: 4px;
+
+  --shadow-card: none;
+  --border-width: 1px;
+  --backdrop-blur: none;
+}
