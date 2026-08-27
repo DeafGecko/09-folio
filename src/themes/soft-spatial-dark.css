@@ -1,0 +1,24 @@
+/* THEME: soft-spatial — dark mode */
+[data-theme='soft-spatial-dark'] {
+  --color-bg: #15151F;
+  --color-surface: #1E1E2E;
+  --color-primary: #8B8DF7;
+  --color-on-primary: #0A0A0A;
+  --color-accent: #8B8DF7;
+  --color-danger: #FB7185;
+  --color-success: #34D399;
+  --color-text: #EDEDF5;
+  --color-text-muted: #EDEDF5;
+  --color-border: #6B6B76;
+
+  --font-display: 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+
+  --radius-sm: 10px;
+  --radius-md: 20px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 10px 30px rgba(0,0,0,0.5);
+  --border-width: 1px;
+  --backdrop-blur: none;
+}

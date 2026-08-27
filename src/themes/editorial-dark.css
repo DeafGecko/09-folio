@@ -1,0 +1,24 @@
+/* THEME: editorial — dark mode */
+[data-theme='editorial-dark'] {
+  --color-bg: #161513;
+  --color-surface: #201F1C;
+  --color-primary: #F0EEE8;
+  --color-on-primary: #0A0A0A;
+  --color-accent: #F0EEE8;
+  --color-danger: #E07A65;
+  --color-success: #7FA382;
+  --color-text: #F0EEE8;
+  --color-text-muted: #F0EEE8;
+  --color-border: #6C6C6A;
+
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Inter', sans-serif;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-pill: 4px;
+
+  --shadow-card: none;
+  --border-width: 1px;
+  --backdrop-blur: none;
+}

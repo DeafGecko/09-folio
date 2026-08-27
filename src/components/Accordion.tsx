@@ -1,4 +1,4 @@
-import { useState, useId } from 'react';
+import { useState, useId, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 
@@ -11,14 +11,41 @@ interface AccordionProps {
   items: AccordionItem[];
 }
 
+// Tracks whether the person is currently navigating with a keyboard or a
+// mouse/trackpad. Safari shows a focus ring on plain button clicks even
+// though Chrome/Firefox don't — this sidesteps that inconsistency entirely
+// by deciding for ourselves, instead of trusting the browser's own
+// :focus-visible heuristic (which Safari implements differently).
+function useIsKeyboardUser() {
+  const [isKeyboard, setIsKeyboard] = useState(false);
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Tab') setIsKeyboard(true);
+    };
+    const handlePointerDown = () => setIsKeyboard(false);
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('touchstart', handlePointerDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('touchstart', handlePointerDown);
+    };
+  }, []);
+  return isKeyboard;
+}
+
 export function Accordion({ items }: AccordionProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
+  const isKeyboardUser = useIsKeyboardUser();
   const baseId = useId();
 
   return (
     <div style={{ border: `var(--border-width) solid var(--color-border)`, borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
       {items.map((item, i) => {
         const isOpen = openIndex === i;
+        const showRing = isKeyboardUser && focusedIndex === i;
         const buttonId = `${baseId}-btn-${i}`;
         const panelId = `${baseId}-panel-${i}`;
         return (
@@ -29,11 +56,8 @@ export function Accordion({ items }: AccordionProps) {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpenIndex(isOpen ? null : i)}
-                // Uses :focus-visible + inset box-shadow (see a11y.css) instead of
-                // the standard outline — an outline would get clipped by this
-                // container's overflow:hidden. :focus-visible only fires for
-                // keyboard navigation, never a plain mouse click.
-                className="folio-focusable-inset"
+                onFocus={() => setFocusedIndex(i)}
+                onBlur={() => setFocusedIndex(null)}
                 style={{
                   width: '100%',
                   display: 'flex',
@@ -41,12 +65,14 @@ export function Accordion({ items }: AccordionProps) {
                   alignItems: 'center',
                   background: 'var(--color-surface)',
                   border: 'none',
+                  outline: 'none',
                   padding: '14px 16px',
                   fontFamily: 'var(--font-body)',
                   fontSize: '13px',
                   fontWeight: 700,
                   color: 'var(--color-text)',
                   cursor: 'pointer',
+                  boxShadow: showRing ? 'inset 0 0 0 3px var(--color-primary)' : 'none',
                 }}
               >
                 {item.title}

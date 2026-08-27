@@ -1,15 +1,15 @@
-/* THEME: Neo-Brutalism — thick borders, loud colors, hard shadows. Creative brands, youth apps. */
-[data-theme='neo-brutalism'] {
+/* THEME: neo-brutalism — light mode */
+[data-theme='neo-brutalism-light'] {
   --color-bg: #FFF200;
   --color-surface: #FFFFFF;
   --color-primary: #DB3229;
   --color-on-primary: #FFFFFF;
-  --color-accent: #0000FF;
+  --color-accent: #DB3229;
   --color-danger: #DB3229;
   --color-success: #00A651;
   --color-text: #0A0A0A;
-  --color-text-muted: #3D3D3D;
-  --color-border: #0A0A0A;
+  --color-text-muted: #0A0A0A;
+  --color-border: #939393;
 
   --font-display: 'Archivo Black', sans-serif;
   --font-body: 'Space Grotesk', sans-serif;

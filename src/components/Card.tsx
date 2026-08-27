@@ -19,7 +19,7 @@ export function Card({ title, children, headingLevel = 'h3' }: CardProps) {
     boxShadow: 'var(--shadow-card)',
     backdropFilter: 'var(--backdrop-blur)',
     WebkitBackdropFilter: 'var(--backdrop-blur)',
-    padding: '24px',
+    padding: '20px',
     color: 'var(--color-text)',
     transform: hover ? 'translateY(-4px)' : 'translateY(0)',
     borderColor: hover ? 'var(--color-primary)' : 'var(--color-border)',

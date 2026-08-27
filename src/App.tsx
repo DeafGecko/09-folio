@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Heart, ArrowRight, Palette } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Sun, Moon, TrendingUp, TrendingDown } from 'lucide-react';
 import { Button } from './components/Button';
 import { Card } from './components/Card';
 import { Input } from './components/Input';
@@ -10,15 +10,7 @@ import { Accordion } from './components/Accordion';
 import { Checkbox } from './components/Checkbox';
 import { Select } from './components/Select';
 import { Alert } from './components/Alert';
-import './themes/expressive-minimalism.css';
-import './themes/swiss-industrial.css';
-import './themes/soft-spatial.css';
-import './themes/neo-brutalism.css';
-import './themes/editorial.css';
-import './themes/glass.css';
-import './themes/material3-expressive.css';
-import './themes/retro-futurism.css';
-import './themes/warm-organic.css';
+import { Slider } from './components/Slider';
 
 const THEMES = [
   { value: 'expressive-minimalism', label: 'Expressive Minimalism' },
@@ -29,36 +21,108 @@ const THEMES = [
   { value: 'glass', label: 'Glassmorphism' },
   { value: 'material3-expressive', label: 'Material 3 Expressive' },
   { value: 'retro-futurism', label: 'Retro-Futurism' },
-  { value: 'warm-organic', label: 'Warm Organic Minimalism' },
+  { value: 'blueprint', label: 'Blueprint' },
 ] as const;
 
-type Theme = (typeof THEMES)[number]['value'];
+import './themes/expressive-minimalism-light.css';
+import './themes/expressive-minimalism-dark.css';
+import './themes/swiss-industrial-light.css';
+import './themes/swiss-industrial-dark.css';
+import './themes/soft-spatial-light.css';
+import './themes/soft-spatial-dark.css';
+import './themes/neo-brutalism-light.css';
+import './themes/neo-brutalism-dark.css';
+import './themes/editorial-light.css';
+import './themes/editorial-dark.css';
+import './themes/glass-light.css';
+import './themes/glass-dark.css';
+import './themes/material3-expressive-light.css';
+import './themes/material3-expressive-dark.css';
+import './themes/retro-futurism-light.css';
+import './themes/retro-futurism-dark.css';
+import './themes/blueprint-light.css';
+import './themes/blueprint-dark.css';
 
-function SectionLabel({ children }: { children: string }) {
+type BaseTheme = (typeof THEMES)[number]['value'];
+type Mode = 'light' | 'dark';
+
+// ---------- Plain section — a header and a thin rule, no card, no border box ----------
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div
-      style={{
-        fontFamily: 'var(--font-display)',
-        fontSize: '13px',
-        fontWeight: 700,
-        letterSpacing: '0.08em',
-        textTransform: 'uppercase',
-        color: 'var(--color-primary)',
-        marginBottom: '20px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '12px',
-      }}
-    >
+    <section style={{ padding: '48px 0', borderBottom: `var(--border-width) solid var(--color-border)` }}>
+      <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '13px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--color-text-muted)', marginBottom: '24px' }}>
+        {title}
+      </h2>
       {children}
-      <span style={{ flex: 1, height: '1px', background: 'var(--color-border)' }} />
+    </section>
+  );
+}
+
+// A single labeled example row — label on the left, live example on the right.
+// This is the repeating pattern for every component below, matching a plain
+// documentation layout instead of individual boxed cards.
+function Row({ label, children, code }: { label: string; children: React.ReactNode; code?: string }) {
+  return (
+    <div style={{ padding: '20px 0', borderTop: `var(--border-width) solid var(--color-border)`, display: 'grid', gridTemplateColumns: '140px 1fr', gap: '24px', alignItems: 'start' }}>
+      <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-text)', paddingTop: '6px' }}>{label}</div>
+      <div>
+        <div style={{ marginBottom: code ? '10px' : 0 }}>{children}</div>
+        {code && <code style={{ fontSize: '11px', color: 'var(--color-text-muted)', fontFamily: 'monospace' }}>{code}</code>}
+      </div>
+    </div>
+  );
+}
+
+function useLiveColor(varName: string, theme: string): string {
+  const [value, setValue] = useState('');
+  useEffect(() => {
+    const el = document.querySelector(`[data-theme="${theme}"]`);
+    if (!el) return;
+    setValue(getComputedStyle(el).getPropertyValue(varName).trim());
+  }, [varName, theme]);
+  return value;
+}
+
+function ColorSwatch({ name, varName, theme }: { name: string; varName: string; theme: string }) {
+  const hex = useLiveColor(varName, theme);
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div style={{ width: '22px', height: '22px', borderRadius: '50%', background: `var(${varName})`, border: `var(--border-width) solid var(--color-border)`, flexShrink: 0 }} />
+      <div style={{ fontSize: '13px', color: 'var(--color-text)' }}>{name}</div>
+      <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', fontFamily: 'monospace' }}>{hex || '…'} · var({varName})</div>
+    </div>
+  );
+}
+
+function TypeLine({ label, size, weight, tag: Tag = 'div' }: { label: string; size: string; weight: number; tag?: any }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '20px', flexWrap: 'wrap', padding: '12px 0', borderTop: `var(--border-width) solid var(--color-border)` }}>
+      <Tag style={{ fontFamily: 'var(--font-display)', fontSize: size, fontWeight: weight, color: 'var(--color-text)', margin: 0 }}>{label}</Tag>
+      <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', fontFamily: 'monospace', whiteSpace: 'nowrap' }}>{size} / {weight}</span>
+    </div>
+  );
+}
+
+function StatLine({ label, value, delta, up }: { label: string; value: string; delta: string; up: boolean }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderTop: `var(--border-width) solid var(--color-border)` }}>
+      <span style={{ fontSize: '13px', color: 'var(--color-text)' }}>{label}</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <span style={{ fontSize: '14px', fontFamily: 'monospace', color: 'var(--color-text)' }}>{value}</span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: up ? 'var(--color-success)' : 'var(--color-danger)', fontSize: '13px', fontWeight: 700 }}>
+          {up ? <TrendingUp size={13} /> : <TrendingDown size={13} />}{delta}
+        </span>
+      </div>
     </div>
   );
 }
 
 function App() {
-  const [theme, setTheme] = useState<Theme>('expressive-minimalism');
+  const [baseTheme, setBaseTheme] = useState<BaseTheme>('expressive-minimalism');
+  const [mode, setMode] = useState<Mode>('dark');
+  const theme = `${baseTheme}-${mode}`;
   const [modalOpen, setModalOpen] = useState(false);
+  const [sliderValue, setSliderValue] = useState(50);
 
   return (
     <div
@@ -71,265 +135,164 @@ function App() {
         transition: 'background 300ms ease, color 300ms ease',
       }}
     >
-      <div style={{ maxWidth: '960px', margin: '0 auto', padding: '48px 24px 100px' }}>
+      <div style={{ maxWidth: '720px', margin: '0 auto', padding: '48px 24px 100px' }}>
 
-        {/* Nav */}
-        <nav
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            paddingBottom: '20px',
-            borderBottom: `var(--border-width) solid var(--color-border)`,
-            marginBottom: '56px',
-          }}
-        >
-          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '20px' }}>
-            09 Folio
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Palette size={16} color="var(--color-text-muted)" />
+        {/* Top row — logo + controls, plain, no box */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '18px' }}>09 Folio</div>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <select
-              value={theme}
-              onChange={(e) => setTheme(e.target.value as Theme)}
-              style={{
-                fontFamily: 'var(--font-body)',
-                fontSize: '13px',
-                padding: '8px 12px',
-                borderRadius: 'var(--radius-sm)',
-                border: `var(--border-width) solid var(--color-border)`,
-                background: 'var(--color-surface)',
-                color: 'var(--color-text)',
-              }}
+              value={baseTheme}
+              onChange={(e) => setBaseTheme(e.target.value as BaseTheme)}
+              style={{ fontFamily: 'var(--font-body)', fontSize: '12px', padding: '5px 8px', borderRadius: 'var(--radius-sm)', border: `var(--border-width) solid var(--color-border)`, background: 'transparent', color: 'var(--color-text)' }}
             >
-              {THEMES.map((t) => (
-                <option key={t.value} value={t.value}>{t.label}</option>
-              ))}
+              {THEMES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
+            <button
+              onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}
+              aria-label={mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+              style={{ display: 'flex', alignItems: 'center', padding: '5px', borderRadius: 'var(--radius-pill)', border: `var(--border-width) solid var(--color-border)`, background: 'transparent', color: 'var(--color-text)', cursor: 'pointer' }}
+            >
+              {mode === 'light' ? <Sun size={14} /> : <Moon size={14} />}
+            </button>
           </div>
-        </nav>
+        </div>
 
-        {/* Hero */}
-        <header style={{ marginBottom: '72px' }}>
-          <Badge>Component library</Badge>
-          <h1
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: '48px',
-              fontWeight: 800,
-              lineHeight: 1.1,
-              margin: '20px 0 16px 0',
-            }}
-          >
-            A design system,
-            <br />
-            built to be reused.
+        {/* Hero — plain text, no box */}
+        <div style={{ padding: '32px 0 0' }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '40px', fontWeight: 800, lineHeight: 1.1, margin: '0 0 12px 0' }}>
+            A design system, built to be reused.
           </h1>
-          <p
-            style={{
-              fontSize: '16px',
-              color: 'var(--color-text-muted)',
-              maxWidth: '54ch',
-              lineHeight: 1.6,
-              marginBottom: '28px',
-            }}
-          >
-            Ten core components, one token system, three swappable themes.
-            Built by Dwight Rogers to prove the bridge between design and engineering.
+          <p style={{ fontSize: '15px', color: 'var(--color-text-muted)', lineHeight: 1.6, maxWidth: '52ch' }}>
+            11 components, 9 themes, light and dark for each — all sharing one token system underneath. Everything below is real and live.
           </p>
-          <div style={{ display: 'flex', gap: '12px' }}>
-            <Button variant="primary" icon={<ArrowRight size={18} />}>Get started</Button>
-            <Button variant="secondary" icon={<Heart size={18} />}>Star on GitHub</Button>
-          </div>
-        </header>
+        </div>
 
-        {/* Tokens */}
-        <section style={{ marginBottom: '72px' }}>
-          <SectionLabel>Tokens</SectionLabel>
-          <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
+        {/* Live example — plain content proving the tokens hold real data, not just UI */}
+        <Section title="Live Example">
+          <StatLine label="Component Adoption" value="94.2%" delta="+2.4%" up />
+          <StatLine label="Bugs Filed" value="3" delta="-40%" up />
+          <StatLine label="Bundle Size" value="18.6kb" delta="+1.1%" up={false} />
+        </Section>
+
+        {/* Typography */}
+        <Section title="Typography">
+          <TypeLine label="Heading" size="32px" weight={800} tag="h2" />
+          <TypeLine label="Subheading" size="20px" weight={700} tag="h3" />
+          <TypeLine label="Body" size="16px" weight={400} tag="p" />
+          <TypeLine label="Small" size="13px" weight={400} tag="p" />
+        </Section>
+
+        {/* Colors */}
+        <Section title="Colors">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <ColorSwatch name="Primary" varName="--color-primary" theme={theme} />
+            <ColorSwatch name="Success" varName="--color-success" theme={theme} />
+            <ColorSwatch name="Danger" varName="--color-danger" theme={theme} />
+            <ColorSwatch name="Surface" varName="--color-surface" theme={theme} />
+          </div>
+        </Section>
+
+        {/* Components — flat rows, no cards, no bento */}
+        <Section title="Components">
+          <Row label="Button" code='<Button variant="primary">'>
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <Button variant="primary" size="sm">Primary</Button>
+              <Button variant="secondary" size="sm">Secondary</Button>
+              <Button variant="primary" size="sm" loading>Loading</Button>
+            </div>
+          </Row>
+
+          <Row label="Badge" code='<Badge variant="success">'>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <Badge>Default</Badge>
+              <Badge variant="success">Active</Badge>
+              <Badge variant="danger">Error</Badge>
+            </div>
+          </Row>
+
+          <Row label="Input" code='<Input label="Email" />'>
+            <div style={{ maxWidth: '280px' }}>
+              <Input label="Email" hideLabel placeholder="you@example.com" />
+            </div>
+          </Row>
+
+          <Row label="Slider" code='<Slider value={value} onChange={...} />'>
+            <div style={{ maxWidth: '280px' }}>
+              <Slider label="Opacity" value={sliderValue} onChange={setSliderValue} />
+            </div>
+          </Row>
+
+          <Row label="Checkbox" code='<Checkbox label="..." />'>
+            <div style={{ display: 'flex', gap: '20px' }}>
+              <Checkbox label="Updates" />
+              <Checkbox label="Dark mode" defaultChecked />
+            </div>
+          </Row>
+
+          <Row label="Select" code='<Select options={[...]} />'>
+            <div style={{ maxWidth: '200px' }}>
+              <Select label="Theme" hideLabel options={['One', 'Two', 'Three']} />
+            </div>
+          </Row>
+
+          <Row label="Alert" code='<Alert variant="success">'>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxWidth: '320px' }}>
+              <Alert variant="success">Saved successfully.</Alert>
+              <Alert variant="warning">Check your input.</Alert>
+            </div>
+          </Row>
+
+          <Row label="Modal" code='<Modal open={open} onClose={...}>'>
+            <Button variant="secondary" size="sm" onClick={() => setModalOpen(true)}>Open modal</Button>
+          </Row>
+
+          <Row label="Tabs" code='<Tabs items={[...]} />'>
+            <Tabs items={[
+              { label: 'One', content: 'First tab content.' },
+              { label: 'Two', content: 'Second tab content.' },
+            ]} />
+          </Row>
+
+          <Row label="Accordion" code='<Accordion items={[...]} />'>
+            <Accordion items={[
+              { title: 'What is this?', content: 'A token-driven component library.' },
+              { title: 'How many themes?', content: '9 themes, light + dark each.' },
+            ]} />
+          </Row>
+
+          <Row label="Card" code='<Card title="...">'>
+            <div style={{ maxWidth: '320px', width: 'fit-content' }}>
+              <Card title="Nested example">This card is itself a component.</Card>
+            </div>
+          </Row>
+        </Section>
+
+        {/* Spacing */}
+        <Section title="Spacing Scale">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {[
-              { name: 'primary', var: '--color-primary' },
-              { name: 'accent', var: '--color-accent' },
-              { name: 'success', var: '--color-success' },
-              { name: 'danger', var: '--color-danger' },
-              { name: 'surface', var: '--color-surface' },
-            ].map((t) => (
-              <div key={t.name} style={{ width: '96px' }}>
-                <div
-                  style={{
-                    height: '64px',
-                    borderRadius: 'var(--radius-sm)',
-                    border: `var(--border-width) solid var(--color-border)`,
-                    background: `var(${t.var})`,
-                    marginBottom: '8px',
-                  }}
-                />
-                <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', textAlign: 'center' }}>
-                  {t.name}
-                </div>
+              { label: 'xs', v: 'var(--space-1)' },
+              { label: 'sm', v: 'var(--space-2)' },
+              { label: 'md', v: 'var(--space-3)' },
+              { label: 'lg', v: 'var(--space-4)' },
+              { label: 'xl', v: 'var(--space-5)' },
+            ].map((s) => (
+              <div key={s.label} style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div style={{ width: '30px', fontSize: '12px', color: 'var(--color-text-muted)', fontFamily: 'monospace' }}>{s.label}</div>
+                <div style={{ height: '10px', width: s.v, background: 'var(--color-primary)', borderRadius: '2px' }} />
               </div>
             ))}
           </div>
-        </section>
-
-        {/* Components */}
-        <section style={{ marginBottom: '72px' }}>
-          <SectionLabel>Components (10 / 10)</SectionLabel>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(2, 1fr)',
-              gap: '20px',
-            }}
-          >
-            <Card title="Button">
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', marginBottom: '14px' }}>
-                <div>
-                  <Button variant="primary">Normal</Button>
-                  <div style={{ fontSize: '10px', color: 'var(--color-text-muted)', marginTop: '4px' }}>Normal</div>
-                </div>
-                <div>
-                  <Button variant="secondary">Secondary</Button>
-                  <div style={{ fontSize: '10px', color: 'var(--color-text-muted)', marginTop: '4px' }}>Secondary</div>
-                </div>
-                <div>
-                  <Button variant="text">Text</Button>
-                  <div style={{ fontSize: '10px', color: 'var(--color-text-muted)', marginTop: '4px' }}>Text-only</div>
-                </div>
-                <div>
-                  <Button variant="primary" loading>Loading</Button>
-                  <div style={{ fontSize: '10px', color: 'var(--color-text-muted)', marginTop: '4px' }}>Loading</div>
-                </div>
-                <div>
-                  <Button variant="primary" disabled>Disabled</Button>
-                  <div style={{ fontSize: '10px', color: 'var(--color-text-muted)', marginTop: '4px' }}>Disabled</div>
-                </div>
-                <div>
-                  <Button variant="primary" size="sm">Small</Button>
-                  <div style={{ fontSize: '10px', color: 'var(--color-text-muted)', marginTop: '4px' }}>Size: sm</div>
-                </div>
-              </div>
-              <code style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                {'<Button variant="primary" size="md" loading disabled>'}
-              </code>
-            </Card>
-
-            <Card title="Badge">
-              <div style={{ display: 'flex', gap: '8px', marginBottom: '14px' }}>
-                <Badge>Default</Badge>
-                <Badge variant="success">Active</Badge>
-                <Badge variant="danger">Error</Badge>
-              </div>
-              <code style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                {'<Badge variant="success">'}
-              </code>
-            </Card>
-
-            <Card title="Input">
-              <div style={{ marginBottom: '14px' }}>
-                <Input label="Email address" placeholder="you@example.com" />
-              </div>
-              <code style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                {'<Input placeholder="..." />'}
-              </code>
-            </Card>
-
-            <Card title="Card">
-              <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginBottom: '14px' }}>
-                You're looking at one right now.
-              </p>
-              <code style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                {'<Card title="...">'}
-              </code>
-            </Card>
-
-            <Card title="Modal">
-              <div style={{ marginBottom: '14px' }}>
-                <Button variant="secondary" onClick={() => setModalOpen(true)}>
-                  Open modal
-                </Button>
-              </div>
-              <code style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                {'<Modal open={open} onClose={...}>'}
-              </code>
-            </Card>
-
-            <Card title="Tabs">
-              <div style={{ marginBottom: '14px' }}>
-                <Tabs
-                  items={[
-                    { label: 'One', content: 'First tab content.' },
-                    { label: 'Two', content: 'Second tab content.' },
-                  ]}
-                />
-              </div>
-              <code style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                {'<Tabs items={[...]} />'}
-              </code>
-            </Card>
-
-            <Card title="Accordion">
-              <div style={{ marginBottom: '14px' }}>
-                <Accordion
-                  items={[
-                    { title: 'What is this?', content: 'A token-driven component library.' },
-                    { title: 'How many themes?', content: 'Three, swappable via dropdown.' },
-                  ]}
-                />
-              </div>
-              <code style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                {'<Accordion items={[...]} />'}
-              </code>
-            </Card>
-
-            <Card title="Checkbox">
-              <div style={{ marginBottom: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <Checkbox label="Subscribe to updates" />
-                <Checkbox label="Enable dark mode" defaultChecked />
-              </div>
-              <code style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                {'<Checkbox label="..." />'}
-              </code>
-            </Card>
-
-            <Card title="Select">
-              <div style={{ marginBottom: '14px' }}>
-                <Select label="Theme" hideLabel options={['Playful', 'Sci-Fi', 'Glass']} />
-              </div>
-              <code style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                {'<Select options={[...]} />'}
-              </code>
-            </Card>
-
-            <Card title="Alert">
-              <div style={{ marginBottom: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <Alert variant="success">Saved successfully.</Alert>
-                <Alert variant="warning">Check your input.</Alert>
-              </div>
-              <code style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
-                {'<Alert variant="success">'}
-              </code>
-            </Card>
-          </div>
-        </section>
+        </Section>
 
         <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="Example Modal">
           <p style={{ fontSize: '14px', color: 'var(--color-text-muted)', lineHeight: 1.6 }}>
-            This is a real, working modal component — click outside or the X to close it.
+            A real, working modal — click outside or the X to close it.
           </p>
         </Modal>
 
-        {/* Footer */}
-        <footer
-          style={{
-            paddingTop: '24px',
-            borderTop: `var(--border-width) solid var(--color-border)`,
-            display: 'flex',
-            justifyContent: 'space-between',
-            fontSize: '13px',
-            color: 'var(--color-text-muted)',
-          }}
-        >
+        <footer style={{ paddingTop: '32px', display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--color-text-muted)' }}>
           <span>09 Folio — Dwight Rogers / 09 Labs</span>
           <span>folio.09labs.dev</span>
         </footer>

@@ -1,0 +1,24 @@
+/* THEME: material3-expressive — dark mode */
+[data-theme='material3-expressive-dark'] {
+  --color-bg: #141218;
+  --color-surface: #211F26;
+  --color-primary: #CFBCFF;
+  --color-on-primary: #0A0A0A;
+  --color-accent: #CFBCFF;
+  --color-danger: #FFB4AB;
+  --color-success: #5EDCB8;
+  --color-text: #E6E0E9;
+  --color-text-muted: #E6E0E9;
+  --color-border: #6D6C70;
+
+  --font-display: 'Google Sans', 'Inter', sans-serif;
+  --font-body: 'Roboto', sans-serif;
+
+  --radius-sm: 12px;
+  --radius-md: 28px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 2px 8px rgba(0,0,0,0.5);
+  --border-width: 1px;
+  --backdrop-blur: none;
+}

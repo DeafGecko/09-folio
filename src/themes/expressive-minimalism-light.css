@@ -1,5 +1,5 @@
-/* THEME: Expressive Minimalism — clean, bold, professional. Portfolios, SaaS, most apps. */
-[data-theme='expressive-minimalism'] {
+/* THEME: expressive-minimalism — light mode */
+[data-theme='expressive-minimalism-light'] {
   --color-bg: #FFFFFF;
   --color-surface: #F7F7F8;
   --color-primary: #0F62FE;
@@ -8,8 +8,8 @@
   --color-danger: #DA1E28;
   --color-success: #24A148;
   --color-text: #111111;
-  --color-text-muted: #595959;
-  --color-border: #8C8C8C;
+  --color-text-muted: #111111;
+  --color-border: #8F8F8F;
 
   --font-display: 'Sora', sans-serif;
   --font-body: 'Inter', sans-serif;

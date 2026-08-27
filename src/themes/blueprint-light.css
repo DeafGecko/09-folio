@@ -1,0 +1,24 @@
+/* THEME: Blueprint — light mode. Architectural drafting, white line-art. */
+[data-theme='blueprint-light'] {
+  --color-bg: #F4F7FA;
+  --color-surface: #FFFFFF;
+  --color-primary: #0B3D66;
+  --color-on-primary: #FFFFFF;
+  --color-accent: #0B3D66;
+  --color-danger: #B23A2E;
+  --color-success: #1E7A4E;
+  --color-text: #0B3D66;
+  --color-text-muted: #0B3D66;
+  --color-border: #909090;
+
+  --font-display: 'Space Mono', monospace;
+  --font-body: 'IBM Plex Mono', monospace;
+
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-pill: 2px;
+
+  --shadow-card: none;
+  --border-width: 1px;
+  --backdrop-blur: none;
+}

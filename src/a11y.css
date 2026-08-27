@@ -1,15 +1,23 @@
 /* Shared accessibility styles — visible focus indicators for all interactive components.
-   WCAG 2.2 SC 2.4.11 (Focus Not Obscured) + SC 2.4.7 (Focus Visible) */
+   WCAG 2.2 SC 2.4.11 (Focus Not Obscured) + SC 2.4.7 (Focus Visible)
+
+   IMPORTANT: only :focus-visible is used (not plain :focus). :focus-visible only
+   fires for keyboard navigation (Tab), not mouse clicks — so clicking a button
+   with the mouse never shows the ring, only tabbing to it does. This is the
+   correct, modern pattern; a plain :focus rule would show the ring on every
+   click, which is visually noisy and not what most people expect. */
 
 .folio-focusable:focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
 }
 
-/* Ensure focus is never removed without replacement (a common WCAG failure) */
-.folio-focusable:focus {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 2px;
+/* Same as .folio-focusable, but for elements nested inside a container with
+   overflow:hidden (like Accordion) — an outline with offset gets visually
+   clipped there, so this paints the ring INSIDE the element's own bounds
+   instead, which is never clipped by an ancestor. */
+.folio-focusable-inset:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--color-primary);
 }
 
 /* Visually hidden but screen-reader accessible (for real <input> checkboxes styled custom) */

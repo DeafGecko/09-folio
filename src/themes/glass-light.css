@@ -1,15 +1,15 @@
-/* THEME: Glassmorphism — neutral, professional, Apple-style frosted glass */
-[data-theme='glass'] {
-  --color-bg: linear-gradient(180deg, #E8ECF1 0%, #D4DAE3 100%);
-  --color-surface: rgba(255,255,255,0.55);
+/* THEME: glass — light mode */
+[data-theme='glass-light'] {
+  --color-bg: #DEE3E9;
+  --color-surface: #EEF0F3;
   --color-primary: #2B5AED;
   --color-on-primary: #FFFFFF;
-  --color-accent: #5C7CFA;
+  --color-accent: #2B5AED;
   --color-danger: #E5484D;
   --color-success: #2F9E5B;
   --color-text: #1A1D29;
-  --color-text-muted: #5C6270;
-  --color-border: #85888C;
+  --color-text-muted: #1A1D29;
+  --color-border: #868789;
 
   --font-display: 'SF Pro Display', 'Poppins', sans-serif;
   --font-body: 'Inter', sans-serif;
@@ -20,5 +20,5 @@
 
   --shadow-card: 0 8px 32px rgba(26,29,41,0.08);
   --border-width: 1px;
-  --backdrop-blur: blur(20px);
+  --backdrop-blur: blur(18px);
 }

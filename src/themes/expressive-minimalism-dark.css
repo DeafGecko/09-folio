@@ -1,0 +1,24 @@
+/* THEME: expressive-minimalism — dark mode */
+[data-theme='expressive-minimalism-dark'] {
+  --color-bg: #0E0E10;
+  --color-surface: #1A1A1D;
+  --color-primary: #4589FF;
+  --color-on-primary: #0A0A0A;
+  --color-accent: #4589FF;
+  --color-danger: #FA4D56;
+  --color-success: #42BE65;
+  --color-text: #F4F4F4;
+  --color-text-muted: #F4F4F4;
+  --color-border: #69696A;
+
+  --font-display: 'Sora', sans-serif;
+  --font-body: 'Inter', sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 4px 16px rgba(0,0,0,0.4);
+  --border-width: 1px;
+  --backdrop-blur: none;
+}

@@ -1,15 +1,15 @@
-/* THEME: Swiss Industrial — grid, strong type, labels, lines. Dev tools, dashboards. */
-[data-theme='swiss-industrial'] {
+/* THEME: swiss-industrial — light mode */
+[data-theme='swiss-industrial-light'] {
   --color-bg: #FFFFFF;
   --color-surface: #FFFFFF;
   --color-primary: #111111;
   --color-on-primary: #FFFFFF;
-  --color-accent: #E30613;
+  --color-accent: #111111;
   --color-danger: #E30613;
   --color-success: #1E7A34;
   --color-text: #111111;
-  --color-text-muted: #595959;
-  --color-border: #8C8C8C;
+  --color-text-muted: #111111;
+  --color-border: #939393;
 
   --font-display: 'Archivo', sans-serif;
   --font-body: 'Archivo', sans-serif;

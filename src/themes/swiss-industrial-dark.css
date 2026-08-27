@@ -1,0 +1,24 @@
+/* THEME: swiss-industrial — dark mode */
+[data-theme='swiss-industrial-dark'] {
+  --color-bg: #0A0A0A;
+  --color-surface: #0A0A0A;
+  --color-primary: #F5F5F5;
+  --color-on-primary: #0A0A0A;
+  --color-accent: #F5F5F5;
+  --color-danger: #FF4C4C;
+  --color-success: #3FB950;
+  --color-text: #F5F5F5;
+  --color-text-muted: #F5F5F5;
+  --color-border: #5E5E5E;
+
+  --font-display: 'Archivo', sans-serif;
+  --font-body: 'Archivo', sans-serif;
+
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-pill: 0px;
+
+  --shadow-card: none;
+  --border-width: 1px;
+  --backdrop-blur: none;
+}

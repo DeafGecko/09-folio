@@ -1,0 +1,24 @@
+/* THEME: glass — dark mode */
+[data-theme='glass-dark'] {
+  --color-bg: #14161B;
+  --color-surface: #1E2128;
+  --color-primary: #5C87FF;
+  --color-on-primary: #0A0A0A;
+  --color-accent: #5C87FF;
+  --color-danger: #FF6B70;
+  --color-success: #4FCB7E;
+  --color-text: #EDEFF5;
+  --color-text-muted: #EDEFF5;
+  --color-border: #6B6D72;
+
+  --font-display: 'SF Pro Display', 'Poppins', sans-serif;
+  --font-body: 'Inter', sans-serif;
+
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 8px 32px rgba(0,0,0,0.5);
+  --border-width: 1px;
+  --backdrop-blur: blur(18px);
+}

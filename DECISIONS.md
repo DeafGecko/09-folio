@@ -256,3 +256,116 @@ Every time a real decision gets made — a color, a name, a scope cut — add a 
 **Wired into App.tsx:** removed the old `<select>` dropdown from the nav (replaced with a small hint text pointing to the dock), added `<ThemeDock>` as a fixed-position element outside the main content flow.
 
 **Why:** More delightful and discoverable than a plain dropdown — the peek-out tab invites curiosity ("what's this?"), and seeing the actual color palette per theme (not just a text label) is more informative before committing to switch.
+
+### 2026-08-26 — Fixed: Accordion showing a thick blue line on every click
+**Bug found:** Two issues compounding:
+1. `a11y.css` had both `:focus-visible` AND a plain `:focus` rule — the `:focus` rule fires on every focus event including a mouse click, not just keyboard Tab navigation. That meant every click showed the ring, not just keyboard use.
+2. The Accordion's outer wrapper has `overflow: hidden` (for its rounded corners), which visually clipped the outline+offset into a distorted thick line instead of a clean ring.
+
+**Fix:**
+- Removed the plain `:focus` rule from `a11y.css` entirely — only `:focus-visible` remains, which browsers correctly restrict to keyboard navigation only.
+- Added a second class, `.folio-focusable-inset`, using an **inset** box-shadow instead of an outline — inset shadows paint inside the element's own box and are never clipped by an ancestor's `overflow: hidden`. Applied this to the Accordion's trigger buttons specifically, since it's the one component nested in a clipped container.
+- Considered and rejected a JS `onFocus`/`onBlur` state approach — that would've reintroduced the exact same bug, since a mouse click also fires a native `focus` event; the CSS-only `:focus-visible` approach is the only correct way to distinguish keyboard vs. mouse.
+
+**Result:** clicking an accordion item now just opens/closes cleanly with no stray blue line. Tabbing to it with a keyboard still shows a clean, unclipped focus ring — WCAG 2.4.7 still satisfied correctly.
+
+### 2026-08-26 — Removed ThemeDock, reverted to plain dropdown
+**Decided:** Removed the edge-docked slide-out theme picker (`ThemeDock.tsx`), reverted to the simple `<select>` dropdown in the nav bar, same as before that experiment.
+**Why:** User's call to revert — the dock UI wasn't the right fit after seeing it built. Dropdown is simple, reliable, and fully accessible by default.
+
+### 2026-08-26 — Accordion focus fix, take 2: Safari-specific quirk
+**Still happening after first fix** — traced to a real Safari behavior difference: Safari shows a focus ring on plain button clicks, while Chrome/Firefox correctly suppress it for mouse and only show it for keyboard Tab navigation. The pure-CSS `:focus-visible` fix from before relies on the browser getting this right, and Safari doesn't.
+**Real fix:** Stopped relying on the browser's own `:focus-visible` implementation entirely. Added a small `useIsKeyboardUser()` hook that tracks Tab key presses (→ keyboard mode) vs. mouse/touch (→ not keyboard mode) at the window level, and only shows the focus ring when both conditions are true: the button is focused AND the last interaction was a keyboard Tab. This behaves identically across Safari, Chrome, and Firefox since it no longer depends on any browser's built-in heuristic.
+
+### 2026-08-26 — Accordion focus fix, take 3: actual root cause found
+**Real cause, finally:** The button's inline style never set `outline: 'none'` as a baseline. Browsers apply their own default focus outline (Chrome and Safari both draw a blue ring) to any focused button automatically — my custom `boxShadow` ring was only ever being ADDED on top, never replacing the browser's own default, which was still showing regardless of my keyboard-detection logic. This is why neither the `:focus-visible` CSS fix nor the JS keyboard-tracking fix solved it — both were correctly controlling my custom ring, but the browser's own separate default outline was never disabled in the first place.
+**Fix:** added `outline: 'none'` to the button's base style (always applied), so only the custom, keyboard-only inset box-shadow ring shows — never the browser's own default.
+
+### 2026-08-26 — Button upgraded to full state coverage (reference: Taras Bakusevych button states pattern)
+**Rebuilt `Button.tsx`** with:
+- New props: `size` ('sm'/'md'/'lg'), `loading` (shows a spinning Loader2 icon + "Loading…" text, sets `aria-busy`), `disabled` (0.45 opacity, `cursor: not-allowed`, blocks onClick)
+- New `variant`: added `'text'` (text-only, no background/border) alongside existing `'primary'`/`'secondary'`
+- Real hover feedback via `filter: brightness(0.92)` instead of the old flat opacity change
+- Keyboard-only focus ring (same `useIsKeyboardUser` pattern as Accordion) using a two-layer box-shadow (border-color ring + primary-color ring) for better visibility across all 9 themes
+- Added `@keyframes folio-spin` to `tokens.css` for the loading spinner rotation
+
+**Updated App.tsx's Button showcase card** to display 6 states side by side (Normal, Secondary, Text, Loading, Disabled, Small) instead of just two flat variants — matches the reference pattern of showing real interactive states, not just static examples.
+
+**Next in this pass:** Input (add more type variety — search, textarea, password, etc.), then Modal, Tabs, Accordion, Checkbox, Alert.
+
+### 2026-08-26 — Added Typography and Spacing Scale sections (reference: jerimybrown.com/lab.html)
+**Reference:** A "Lab" page pattern showing the full design system in one scroll — typography specs, color tokens with real values, spacing scale, live components. 09 Folio's showcase page already did most of this; added the two missing pieces.
+
+**Added `--text-xs` through `--text-hero` as a shared global type scale** in `tokens.css` — sizes are consistent across all 9 themes, only `--font-display`/`--font-body` (the actual typeface) changes per theme.
+
+**New Typography section:** shows Hero Title through Body/Small text, each rendered live using the active theme's real font, with its exact size + weight printed alongside it — same pattern as the reference site.
+
+**New Spacing Scale section:** visual bars sized from `--space-1` through `--space-6`, labeled xs–2xl, showing the actual token value next to each bar.
+
+**Colors section upgraded — now technically correct, not just decorative:** built a `useLiveColor()` hook that reads the ACTUAL computed CSS variable value from the live DOM via `getComputedStyle()`, re-checked whenever the theme changes. This means the hex code shown next to each color swatch is never a hardcoded guess — it's always exactly what's really rendering for the current theme, guaranteed to stay correct even if theme files are edited later.
+
+**Confirmed all of this follows the active theme automatically** — no per-theme duplication needed, since everything reads from CSS custom properties (`var(--font-display)`, `var(--color-primary)`, etc.) rather than hardcoded values.
+
+### 2026-08-26 — Expanded to 18 themes: light + dark pair for all 9
+**Decided:** After weighing the tradeoff twice (maintenance cost vs. completeness), final call was to build full light/dark pairs for all 9 themes — 18 total.
+
+**Architecture:** Each theme now has two files instead of one — `<name>-light.css` and `<name>-dark.css`, each using `[data-theme='<name>-light']` / `[data-theme='<name>-dark']` selectors. `App.tsx` tracks the base theme (dropdown, still 9 options) and mode (new Sun/Moon toggle button) as separate state, combined into the actual active theme string. No component code needed to change — they were already theme-agnostic, reading only CSS variables.
+
+**Generation approach:** Wrote a Python script that generates all 18 theme token sets programmatically (rather than hand-crafting each), keeping each theme's characteristic hue/personality but inverting for light vs. dark backgrounds, then running the same WCAG contrast audit + auto-fix loop used earlier on all 18 before writing any files. **All 18 passed WCAG AA on generation.**
+
+**UI change:** added a Sun/Moon toggle button next to the theme dropdown in the nav — click to flip the current theme between its light and dark variant.
+
+**Note:** this reverses the earlier "stay at 9" decision from earlier tonight — noting that explicitly since it directly contradicts a prior logged decision. This was a deliberate, informed choice made after the tradeoff was explained twice, not an oversight.
+
+### 2026-08-26 — Added Slider component (11th) and Button click sound
+**Built `Slider.tsx`:** a real `<input type="range">` styled with a live-filling track (gradient stops at the current value's percent, redrawn on every change) and a custom thumb (styled via `::-webkit-slider-thumb`/`::-moz-range-thumb` in `tokens.css`, since pseudo-elements can't be styled inline). Uses `useId()` for a real connected label, keyboard-operable natively (range inputs support arrow keys by default). This brings the library to 11 components.
+
+**Added button click sound:** `src/utils/playClickSound.ts` — a short, synthesized "tick" using the Web Audio API directly (a sine wave sweeping 880Hz→440Hz over 60ms, very quiet at 6% gain). No audio file to host or load. Wired into `Button.tsx`'s onClick, fires on every non-disabled click.
+
+**Accessibility note, worth flagging honestly:** sound is a nice-to-have enhancement here, not a required signal — every button already has full visual feedback (hover, press, focus states) independent of the sound, so nothing relies on audio alone. Still worth adding a global mute toggle in a future pass, since some users find click sounds genuinely annoying regardless of volume; noting this as a known gap, not shipping it silently as "done."
+
+### 2026-08-26 — Swapped Warm Organic Minimalism for Blueprint
+**Decided:** Removed Warm Organic Minimalism, added Blueprint (light + dark variants, WCAG-verified) in its place — same 9-theme count, no net change in total.
+**Why Warm Organic was the one to go:** it was never part of the original researched industry-standard list — it was added purely to round the count to 9 for the "09" branding tie-in. Blueprint is a more deliberate, personally-requested addition, so swapping made the set more honest.
+**Blueprint character:** architectural drafting look — light mode is white "drafting paper" with navy line-art, dark mode is the classic navy blueprint with white line-art. Both use Space Mono/IBM Plex Mono for that technical, measured feel.
+
+### 2026-08-26 — Project cleanup pass
+**Removed unused default Vite scaffold files**, confirmed via grep that nothing in the codebase referenced them before deleting:
+- `src/App.css`, `src/index.css` — default Vite starter styles, superseded entirely by `tokens.css`
+- `src/assets/react.svg`, `src/assets/vite.svg` — default template logos, never used
+- `src/assets/hero.png` — unused leftover asset
+- `public/icons.svg` — unused
+
+**Verified `main.tsx` only imports what's actually used** (`tokens.css`, `a11y.css`) — no broken references after the cleanup.
+
+**Final project state:** 11 components, 18 themes (9 base × light/dark), full WCAG AA verification, no dead files. Ready to move on to Storybook setup / npm packaging / deployment as the next phase, per the original PRD.
+
+### 2026-08-26 — Full redesign: bento grid layout (own design, not a copy of the reference)
+**Rewrote App.tsx entirely** — moved from a uniform 2-column card grid to a real bento layout: a 4-column CSS grid where tiles span different widths/heights (1-2 columns, 1-2 rows) instead of everything being the same size. Big hero tile, medium tiles for components, small tiles for compact ones (Checkbox, Select, Modal trigger).
+
+**Added a new kind of tile — a "stock ticker" style example** (`StatRow` component) showing fake dashboard metrics with up/down trend arrows, colored using `var(--color-success)` / `var(--color-danger)` — the actual theme tokens, not hardcoded red/green. This proves the token system can hold real, varied content beyond just component demos, and the colors still correctly follow whichever theme/mode is active.
+
+**Kept the substance from the earlier "Lab page" reference** (typography specs, live color tokens via `getComputedStyle`, spacing scale, real interactive components) but restructured entirely into the new bento layout — not a copy of that site's structure, a new design built on the same underlying idea (one page, everything documented and alive).
+
+**Simplified the header** — removed the old separate nav bar in favor of a compact logo + theme dropdown + light/dark toggle row, since the bento grid itself now carries most of the visual weight.
+
+### 2026-08-26 — Fixed bento grid overlap and clipped content
+**Bug:** Used a fixed `gridAutoRows: '110px'` for the grid, plus `overflow: 'hidden'` on each tile. Any tile whose content needed more than 110px got clipped/squeezed instead of the row growing — causing overlap and cut-off content.
+**Fix:** Changed to `gridAutoRows: 'minmax(120px, auto)'` — rows now grow to fit whatever content is tallest in that row, which CSS Grid handles natively without any JS. Also removed `overflow: hidden` from the Tile wrapper since it's no longer needed to contain overflow that shouldn't have been happening in the first place.
+**Note on row-sharing behavior:** tiles sharing a row band will match that row's height (e.g., a short Button tile next to a taller Colors tile in the same row band will get a bit more padding). This is standard, expected CSS Grid behavior — true independent-height masonry isn't reliably supported cross-browser without an extra library — and it guarantees nothing overlaps or clips, which is the real requirement.
+
+### 2026-08-26 — Full redesign #2: plain linear layout, no cards, no bento
+**Decided:** Bento grid didn't land well — user found it confusing. Rebuilt again, much simpler this time: a single readable column (max-width 720px, closer to a document than a dashboard), sections separated by a small uppercase header and a thin rule, content flowing directly underneath — no bordered/shadowed card wrapping every item, no grid tiles.
+
+**New pattern:** each component is shown as a `Row` — a label on the left, the live example + code snippet on the right, separated from the next row by a thin top border. This is much closer to how the actual reference site (jerimybrown.com/lab.html) really looks — plain content, not boxed cards.
+
+**Structure, top to bottom:** Hero (plain text) → Live Example (stat lines) → Typography → Colors → Components (11, as flat rows) → Spacing Scale → Footer.
+
+**Removed:** the `Tile` bento wrapper, the 4-column grid, and the `Card`-as-section-wrapper pattern entirely. `Card` still exists and is demoed as one of the 11 components, just no longer used to wrap every other section.
+
+### 2026-08-26 — Fixed wasted whitespace in Card demo
+**Bug:** The Card demo in the Components section was forced into a fixed 280px-wide wrapper, but its content ("Nested example" + one short line) didn't need that much width — leaving visible empty space on the right side of the card.
+**Fix:** Changed the demo wrapper to `width: 'fit-content'` (with a 320px max cap) so the card only takes as much space as its content actually needs, instead of stretching to fill a fixed width. Also tightened Card's own default padding from 24px to 20px, slightly reducing internal empty space for short content generally.
+
+### 2026-08-26 — Default view is now Expressive Minimalism, Dark mode
+**Changed:** `mode` default state from `'light'` to `'dark'` — the page now opens directly into Expressive Minimalism's dark variant instead of light. Base theme default (`expressive-minimalism`) unchanged.

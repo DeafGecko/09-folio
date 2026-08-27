@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useState, useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
+import { playClickSound } from '../utils/playClickSound';
 
 interface ButtonProps {
   children: ReactNode;
@@ -97,7 +98,14 @@ export function Button({
   return (
     <button
       style={styles}
-      onClick={isDisabled ? undefined : onClick}
+      onClick={
+        isDisabled
+          ? undefined
+          : () => {
+              playClickSound();
+              onClick?.();
+            }
+      }
       disabled={isDisabled}
       aria-label={ariaLabel}
       aria-disabled={isDisabled}
